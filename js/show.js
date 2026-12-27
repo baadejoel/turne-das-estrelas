@@ -9,12 +9,12 @@ const LC=['#ff5f9c','#ffe05c','#5fe0c4'],calm=matchMedia('(prefers-reduced-motio
 const lane=(i,n)=>Math.floor((i+.5)/n*3);
 const palco=()=>`<div id="dance">${S.m.map(g=>`<div>${doll(g)}</div>`).join('')}</div><div class="mst" style="left:${S.m.length%2?100/S.m.length*((S.m.length-1)/2):50}%">${mascote(S.mas)}</div>`;
 const publico=()=>`<div class="pub">${[0,1].map(q=>`<svg viewBox="0 0 1200 170" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${q?'':`<defs><g id="lsG">${stick(S.ls,1)}</g></defs>`}${[0,1,2,3,4,5].map(i=>{const x=60+q*100+i*200;return `<path d="M${x-30} 170Q${x-28} 128 ${x} 126Q${x+28} 128 ${x+30} 170Z" fill="#2b0a1b"/><path d="M${x+26} 170L${x+44} 112" stroke="#2b0a1b" stroke-width="14" stroke-linecap="round"/><use href="#lsG" transform="translate(${x+20} 4) scale(.56)"/>`}).join('')}</svg>`).join('')}</div>`;
-function prep(){const s=SHOWS[S.cur];go('show');$('stage').innerHTML=bg(s,1)+palco()+publico();$('combo').hidden=true;$('pause').textContent='Sair';
+function prep(){const s=atual();go('show');$('stage').innerHTML=bg(s,1)+palco()+publico();$('combo').hidden=true;$('pause').textContent='Sair';
 $('msg').hidden=false;$('msg').innerHTML=`<h1>${s.c}</h1><p>Toque na coluna quando a bolinha chegar no círculo. ${esc(S.g.n)}, é com vocês!</p><button class="go" id="st1">Tocar a música</button><button class="alt" id="st0">Só assistir ao show</button>`;size();draw(-9)}
 let cv=$('trk'),cx=cv.getContext('2d'),w=0,h=0;
 function size(){const d=Math.min(devicePixelRatio||1,2);w=cv.clientWidth;h=cv.clientHeight;cv.width=w*d;cv.height=h*d;cx.setTransform(d,0,0,d,0,0)}
 new ResizeObserver(()=>{if(typeof view!='undefined'&&view=='show'){size();draw(run?run.t:-9)}}).observe(cv);
-function start(play){const s=SHOWS[S.cur],e=30/s.bpm,notes=[];SONG.forEach((b,i)=>b&&b.forEach((m,j)=>{if(m&&(s.lv==0?j%4==0:s.lv==1?j%2==0:1)){let L=[0,2,1][m%3];const pv=notes[notes.length-1];if(pv&&pv.L==L&&(i+j)%3)L=(L+1+j%2)%3;notes.push({t:(i*8+j)*e,L,h:0})}}));
+function start(play){const s=atual(),e=30/s.bpm,notes=[];SONG.forEach((b,i)=>b&&b.forEach((m,j)=>{if(m&&(s.lv==0?j%4==0:s.lv==1?j%2==0:1)){let L=[0,2,1][m%3];const pv=notes[notes.length-1];if(pv&&pv.L==L&&(i+j)%3)L=(L+1+j%2)%3;notes.push({t:(i*8+j)*e,L,h:0})}}));
 $('msg').hidden=true;$('pause').textContent='Pausar';$('combo').hidden=!play;
 audio().then(()=>{run={play,s,e,notes,n:0,t0:ac.currentTime+.25,t:-1,cb:0,sc:0,fx:[],hop:[-9,-9,-9],flash:[-9,-9,-9],end:SONG.length*8*e+.3,els:[...$('dance').children],ms:$('stage').querySelector('.mst'),lp:0,pb:$('stage').querySelector('.pub'),paused:false};run.tm=setInterval(feed,50);feed();requestAnimationFrame(frame)}).catch(()=>{$('msg').hidden=false})}
 function feed(){if(!run||run.paused)return;while(run.n<SONG.length*8&&run.t0+run.n*run.e<ac.currentTime+.25){step(run.n,Math.max(ac.currentTime,run.t0+run.n*run.e),run.e);run.n++}}
@@ -34,4 +34,4 @@ function tap(L){const r=run;if(!r||r.paused||!r.play)return;const t=ac.currentTi
 if(!b)return;const g=Math.abs(b.t-t)<.11;b.h=1;r.sc+=g?1:.7;r.cb++;r.hop[L]=t;r.fx.push({L,t,x:g?'Ótimo!':'Bom!'})}
 function stop(){if(run){clearInterval(run.tm);run=null}if(ac){ac.suspend();ac.close();ac=null}}
 function pauseShow(){if(!run)return;if(!run.paused){run.paused=true;ac.suspend();$('msg').hidden=false;$('msg').innerHTML='<h1>Pausa</h1><button class="go" id="cont">Continuar</button><button class="alt" id="quit">Sair do show</button>'}}
-function finish(){const r=run,i=S.cur,l=look().v,m=r.play?Math.round(r.sc/r.notes.length*100):50,tot=l*.5+m*.5,st=tot>=78?3:tot>=52?2:1,p=Math.round((30+tot*1.2+(S.done[i]?0:30))/5)*5;stop();S.pts+=p;S.done[i]=Math.max(S.done[i],st);last={i,l,m,st,p};save();go('res')}
+function finish(){const r=run,l=look().v,m=r.play?Math.round(r.sc/r.notes.length*100):50;stop();encerra(m,l);S.sh.fim.cor=temCor(S.sh);save();go('res')}

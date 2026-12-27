@@ -1,5 +1,5 @@
 /* Ateliê: criar peças, desenhar estampas e montar o lightstick */
-const KN={top:'Blusa',bot:'Calça ou saia',one:'Macacão ou vestido',sho:'Bota'},CUSTO=20;
+const KN={top:'Blusa',bot:'Calça ou saia',one:'Macacão ou vestido',sho:'Bota'},custoP=q=>(q.k=='one'?90:60)+(q.est>=0||q.des?20:0)+q.ap.length*10;
 let sup='molde',ape=0,apc=4,fer={t:'pin',c:3,w:5,k:0,esp:false},dsn=null,lab='ponta',aviso='';
 const novaCria=k=>({id:'@'+Date.now(),n:'',k,go:[0,0,3,0][rnd(4)],ma:rnd(3),co:0,ti:k=='one'?2:rnd(7),ra:0,bo:0,ca:2,so:0,dt:0,c1:rnd(C),c2:pick([0,1,4]),est:-1,des:0,uni:0,esc:1,ap:[],st:[]});
 const manequim=()=>{const q=S.ras,m={...S.m[sel]};m[q.k]=[q.id,0];if(q.k=='one'){}else if(q.k!='sho')m.one=['',0];if(q.k=='sho'&&!m.one[0])m.bot=['shj',m.bot[1]];return m};
@@ -8,7 +8,7 @@ function rAte(){sel=Math.min(sel,S.m.length-1);cena('ate',espelho()+`<div class=
 painel('ate',`<div class="corpo"><h2>Ateliê</h2><h3>Criar uma peça</h3><div class="its">${Object.keys(KN).map(k=>`<button class="it" data-a="cnova:${k}">${thumb(k,by(k,{top:'sin',bot:'pra',one:'mes',sho:'bes'}[k]),C[{top:2,bot:11,one:1,sho:3}[k]][1],SKIN[1])}<b>${KN[k]}</b></button>`).join('')}</div>
 <h3>Minhas peças</h3>${S.cri.length?`<div class="its">${S.cri.map(q=>`<button class="it" data-a="cedit:${q.id}">${thumb(q.k,daCri(q),'',SKIN[S.m[sel].sk])}<b>${esc(q.n)}</b><small>Mudar</small></button>`).join('')}</div>`:'<p>As peças que você costurar aparecem aqui e no camarim, para toda a banda.</p>'}
 <h3>Minhas estampas</h3><div class="its"><button class="it" data-a="dnovo"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 26V74M26 50H74" stroke="#3a0d22" stroke-width="9" stroke-linecap="round"/></svg><b>Desenhar</b></button>${S.des.map(d=>`<button class="it" data-a="dedit:${d.id}"><svg viewBox="0 0 100 100" style="background:#fff" aria-hidden="true">${desG(d)}</svg><b>${esc(d.n)}</b></button>`).join('')}</div>
-<h3>Lightstick</h3><div class="its"><button class="it" data-a="go:lsk">${stick(S.ls)}<b>${esc(S.ls.n)||'Criar o lightstick'}</b></button></div></div><div class="pe"><p>Costurar uma peça nova custa ${CUSTO} pontos. Experimentar e mudar é grátis.</p><button class="go" data-a="go:cam">Ir ao camarim</button></div>`)}
+<h3>Lightstick</h3><div class="its"><button class="it" data-a="go:lsk">${stick(S.ls)}<b>${esc(S.ls.n)||'Criar o lightstick'}</b></button></div></div><div class="pe"><p>Cada peça nova custa a partir de R$ 60. Experimentar é grátis.</p><button class="go" data-a="go:cam">Ir ao camarim</button></div>`)}
 /* ---------- editor de peça ---------- */
 function cCria(){defs();cena('cria',espelho()+`<div class="big">${doll(manequim())}</div>`+(sup=='enf'?'<p class="fila" style="color:#fff;font-weight:600;min-height:52px;align-items:center">Toque na roupa para colocar. Toque em um enfeite para tirar.</p>':strip('crs')))}
 const est3=(q)=>`<h3>Tamanho</h3>${chs(['Pequena','Média','Grande'],q.esc,'q:esc')}`;
@@ -19,7 +19,7 @@ else if(sup=='est')h=`<h3>Prontas</h3><div class="its"><button class="it" data-a
 else if(sup=='enf')h=`<h3>Enfeite</h3><div class="chs">${APL.map((a,i)=>`<button class="ch" data-a="ape:${i}" ${P(i==ape)}>${a[0]}</button>`).join('')}</div><h3>Cor do enfeite: ${C[apc][0]}</h3>${sws(C,apc,'apc')}<h3>${q.ap.length} de 12 enfeites</h3><div class="chs"><button class="ch" data-a="apz" ${q.ap.length?'':'disabled'}>Tirar o último</button></div>`;
 else h=`<h3>Nome da peça</h3><input type="text" id="qn" maxlength="20" value="${esc(q.n)}" aria-label="Nome da peça" autocomplete="off" spellcheck="false"><h3>Estilo: escolha até dois</h3><div class="chs">${Object.entries(ST).map(([k,v])=>`<button class="ch" data-a="qst:${k}" ${P(q.st.includes(k))}>${v}</button>`).join('')}</div><p style="margin-top:12px">O estilo certo para a cidade vale mais pontos no show.</p>${S.cri.some(x=>x.id==q.id)?`<h3>Outras opções</h3><div class="chs"><button class="ch" data-a="cdup">Fazer uma cópia</button><button class="ch" data-a="cdel">${sure=='cdel'?'Toque de novo para apagar':'Apagar peça'}</button></div>`:''}`;
 const ja=S.cri.some(x=>x.id==q.id),T=[['molde','Molde'],['cor','Cores'],['est','Estampa'],...(q.k=='sho'?[]:[['enf','Enfeites']]),['nome','Nome e estilo']];
-painel('cria',`<div class="tabs">${T.map(t=>`<button data-a="sup:${t[0]}" ${P(sup==t[0])}>${t[1]}</button>`).join('')}</div><div class="corpo">${h}</div><div class="pe"><button class="alt" data-a="ccan">Cancelar</button><p class="${aviso?'er':''}" role="status">${aviso||(ja?'Mudar esta peça é grátis.':`Costurar custa ${CUSTO} pontos.`)}</p><button class="go" data-a="cok">${ja?'Salvar':'Costurar'}</button></div>`);aviso=''}
+painel('cria',`<div class="tabs">${T.map(t=>`<button data-a="sup:${t[0]}" ${P(sup==t[0])}>${t[1]}</button>`).join('')}</div><div class="corpo">${h}</div><div class="pe"><button class="alt" data-a="ccan">Cancelar</button><p class="${aviso?'er':''}" role="status">${aviso||(ja?'Mudar esta peça é grátis.':`Tecido ${fm(q.k=='one'?90:60)}${q.est>=0||q.des?' + estampa R$ 20':''}${q.ap.length?` + enfeites ${fm(q.ap.length*10)}`:''} = <b>${fm(custoP(q))}</b>`)}</p><button class="go" data-a="cok">${ja?'Salvar':'Costurar'}</button></div>`);aviso=''}
 /* ---------- desenho livre ---------- */
 let volta='ate',traçando=null,pena=false;
 const pts=()=>dsn.t.reduce((a,q)=>a+(q.p?q.p.length/2:1),0);
@@ -49,8 +49,8 @@ cedit:v=>{const q=S.cri.find(x=>x.id==v);if(q){S.ras=structuredClone(q);sup='mol
 sup:v=>{sup=v;sure='';rCria();$('cria').querySelector('.corpo').scrollTop=0},
 ccan(){S.ras=null;go('ate')},
 cok(){const q=S.ras,i=S.cri.findIndex(x=>x.id==q.id);q.n=q.n.trim();if(!q.n||!q.st.length){sup='nome';aviso=!q.n?'Dê um nome para a sua peça.':'Escolha pelo menos um estilo.';rCria();if(!q.n)$('qn').focus();return}
-if(i<0&&S.pts<CUSTO){aviso=`Faltam ${CUSTO-S.pts} pontos. O rascunho fica guardado: faça um show e volte!`;return rCria()}
-if(i<0){S.pts-=CUSTO;S.cri.push(q);S.m[sel][q.k]=[q.id,0];if(q.k=='top'||q.k=='bot')S.m[sel].one=['',0]}else S.cri[i]=q;S.ras=null;defs();go('ate')},
+if(i<0&&S.din<custoP(q)){aviso=`Faltam ${fm(custoP(q)-S.din)}. O rascunho fica guardado: faça um show e volte!`;return rCria()}
+if(i<0){gasta(custoP(q));S.cri.push(q);S.m[sel][q.k]=[q.id,0];if(q.k=='top'||q.k=='bot')S.m[sel].one=['',0]}else S.cri[i]=q;S.ras=null;defs();go('ate')},
 cdup(){if(S.cri.length>=40)return;const q=structuredClone(S.ras);q.id='@'+Date.now();q.n=(q.n+' 2').slice(0,20);S.ras=q;rCria()},
 cdel(){if(sure!='cdel'){sure='cdel';return rCria()}const id=S.ras.id;S.cri=S.cri.filter(x=>x.id!=id);limpaCria(id);S.ras=null;go('ate')},
 q:v=>{},qs:v=>{S.ras[v]=S.ras[v]?0:1;rCria()},qe:v=>{S.ras.est=+v;S.ras.des=0;S.ras.uni=0;rCria()},qd:v=>{S.ras.des=+v;S.ras.est=-1;rCria()},
@@ -68,7 +68,3 @@ lab:v=>{lab=v;rLsk()},lf:v=>{S.ls.fo=+v;S.ls.des=0;rLsk()},ld:v=>{S.ls.des=+v;rL
 A.q=(k,v)=>{S.ras[k]=+v;rCria()};A.l=(k,v)=>{S.ls[k]=+v;rLsk()};
 $('cria').addEventListener('click',e=>{const sv=e.target.closest('.big>svg');if(!sv||sup!='enf'||!S.ras)return;const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(sv.getScreenCTM().inverse()),x=Math.round(p.x),y=Math.round(p.y),i=S.ras.ap.findIndex(a=>Math.hypot(a[1]-x,a[2]-y)<9);if(i>=0)S.ras.ap.splice(i,1);else if(S.ras.ap.length<12&&x>48&&x<192&&y>144&&y<420)S.ras.ap.push([ape,x,y,apc]);rCria();save()});
 document.addEventListener('input',e=>{const t=e.target;if(t.id=='qn')S.ras.n=t.value;else if(t.id=='dn')dsn.n=t.value;else if(t.id=='ln')S.ls.n=t.value;else return;save()});
-/* ---------- início ---------- */
-window.claude?.hot?.snapshot(()=>DB);
-const boot=d=>{const o=okD(d)&&d.prof.length?d:load();if(o)DB=o;DB.prof.forEach(norm);S=DB.prof.find(p=>p.id==DB.act)||null;go(S?(S.ready?'casa':'banda'):'perfis')};
-window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data);
