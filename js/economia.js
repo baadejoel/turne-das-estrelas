@@ -35,7 +35,8 @@ const custoItem=(p,n)=>{const N=NIV[p.nv];return{tra:N.tp*n,al:N.al*n}};
 const troca=(p,k,n)=>{const c=custoItem(p,n)[k];return{c,d:arr(c*CT[p.ct].f)}};
 /* orçamento: três escolhas por envelope */
 const OPC={som:[['Simples',1],['Bom',1.3],['Incrível',1.6]],tra:[['Simples',1],['Confortável',1.3]],ens:[['Sem ensaio extra',0],['Um ensaio',1],['Dois ensaios',2]],div:[['Boca a boca',0],['Cartazes',1],['Campanha',2.2]]};
-function custos(p,n,o=p.orc){if(p.praca)return{som:0,tra:0,al:0,ens:0,div:0,tot:0};const N=NIV[p.nv],pega=p.arm.includes('som')&&!p.ok.includes('som');const c={som:arr(N.som*OPC.som[o.som][1]*(pega?1.5:1)),tra:p.tr?0:arr(N.tp*n*OPC.tra[o.tra][1]),al:p.al?0:N.al*n,ens:arr(N.en*OPC.ens[o.ens][1]),div:arr(N.dv*OPC.div[o.div][1])};c.tot=c.som+c.tra+c.al+c.ens+c.div;return c}
+const temVan=p=>p.vn??(typeof S!='undefined'&&S&&S.prj&&S.prj[0]?1:0);
+function custos(p,n,o=p.orc){if(p.praca)return{som:0,tra:0,al:0,ens:0,div:0,tot:0};const N=NIV[p.nv],pega=p.arm.includes('som')&&!p.ok.includes('som');const c={som:arr(N.som*OPC.som[o.som][1]*(pega?1.5:1)),tra:p.tr?0:arr(N.tp*n*OPC.tra[o.tra][1]*(temVan(p)?.7:1)),al:p.al?0:N.al*n,ens:arr(N.en*OPC.ens[o.ens][1]),div:arr(N.dv*OPC.div[o.div][1])};c.tot=c.som+c.tra+c.al+c.ens+c.div;return c}
 const publico2=(p,n)=>p.praca?60:Math.round(NIV[p.nv].pub*[1,1.25,1.5][p.orc.div]*(1+.05*Math.max(0,n-2)));
 const palcoN=p=>p.praca?10:[10,15,20][p.orc.som],ensN=p=>p.praca?4+(p.co?2:0):Math.min(10,[2,6,8][p.orc.ens]+(p.orc.tra?2:0)+(p.co?2:0));
 const nota=(p,m,l)=>Math.max(0,Math.min(100,Math.round(m*.4+l*.3+palcoN(p)+ensN(p)-(p.imp&&p.imp.r=='nao'?8:0))));

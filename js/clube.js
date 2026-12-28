@@ -87,7 +87,7 @@ function completa(p){const o=x=>x&&typeof x=='object'?x:{},l=o(p.loja),dn=v=>Mat
 p.loja={est:dn(l.est),pr:Math.round(nu(l.pr,PRM[1],60,PRM[0])/5)*5,tot:dn(l.tot),ult:u?{q:dn(u.q),pr:dn(u.pr),falt:dn(u.falt),est:dn(u.est)}:null};
 p.msg=(Array.isArray(p.msg)?p.msg:[]).filter(m=>m&&m.t).slice(-24).map(m=>({s:nu(m.s,2e9,1,1),t:tx(m.t,170),r:nu(m.r,2,-1,-1),v:m.v?1:0,g:tx(m.g,12).replace(/\W/g,'')}));
 p.fot=completa1(p.fot);
-if(p.ready&&!p.dec)p.nvd=1;return completaFama(completaDec(p))}
+if(p.ready&&!p.prj)p.nvd=1;return completaFama(completaDec(p))}
 /* confere cada foto salva */
 function completa1(l){const o=x=>x&&typeof x=='object'?x:{};return(Array.isArray(l)?l:[]).filter(f=>f&&Array.isArray(f.m)&&f.m.length>1&&f.m.length<6&&Array.isArray(f.p)).slice(-MAXF).map(f=>{const q=o(f.mas),b=bicho(),mas={n:'',c1:nu(q.c1,11,2),c2:nu(q.c2,11)};for(const k in MN)mas[k]=nu(q[k],MA[k].length-1);return{id:nu(f.id,9e15),loc:nu(f.loc,SHOWS.length-1),t:tx(f.t,40),mu:esc(tx(f.mu,24)),luz:nu(f.luz,7),fx:nu(f.fx,EFE.length-1,-1,-1),p:Array.from({length:5},(_,i)=>Math.max(-200,Math.min(200,Math.round(Number(f.p[i])||0)))),j:Math.max(0,Math.min(12,Number(f.j)||0)),ch:f.ch?1:0,st:nu(f.st,3,1,1),nt:nu(f.nt,100),m:f.m.map(x=>tx(x,420)),mas,mo:nu(f.mo,4),le:tx(f.le,28),fv:f.fv?1:0}})}
 /* ---------- ações ---------- */
