@@ -131,8 +131,11 @@ const desG=d=>d.t.map(item).join('');
 const APL=[...CAR.slice(0,4),['Botão',cir(0,0,7)],['Pérola',cir(0,0,5)],['Laço','M0 0C-16-13-19 11 0 1C19 11 16-13 0 0Z'],['Cereja',cir(-5,4,5)+cir(5,5,5)]];
 const apl=a=>`<g transform="translate(${a[1]} ${a[2]})"><path d="${APL[a[0]][1]}" fill="${C[a[3]][1]}" stroke="${dk(C[a[3]][1])}" stroke-width="1.500"/>${a[0]==4?'<circle cx="-2" cy="-1" r="1.200" fill="#3a0d22"/><circle cx="2" cy="1" r="1.200" fill="#3a0d22"/>':''}${a[0]==7?'<path d="M-5 0Q-2-9 5-11Q3-5 5 0" stroke="#2f8f63" stroke-width="2" fill="none"/>':''}</g>`;
 /* ---------- criações do ateliê viram peças ---------- */
+/* estampas ilustradas: o terceiro valor é a imagem, o quarto é quantas repetições cabem nela */
+EST.push(...[['Cerejas doces',1,2],['Arco-íris',2,2],['Noite estrelada',3,2],['Mar agitado',4,1],['Cerejeira',5,2],['Corações coloridos',6,2]].map(e=>[e[0],'','img/e'+e[1]+'.webp',e[2]]));
 const temEst=q=>q.est>=0||q.des;
 function padrao(q){const z=[16,26,42][q.esc];const d=q.des&&S.des.find(x=>x.id==q.des);if(q.des&&(!d||q.uni))return'';
+const im=!d&&q.est>=0&&EST[q.est][2];if(im){const w=[62,92,132][q.esc]*EST[q.est][3];return `<pattern id="pt${q.id.slice(1)}" width="${w}" height="${w}" x="96" y="140" patternUnits="userSpaceOnUse"><image href="${im}" width="${w}" height="${w}"/></pattern>`}
 return `<pattern id="pt${q.id.slice(1)}" width="${d?z*1.5:z}" height="${d?z*1.5:z}" patternUnits="userSpaceOnUse"><g transform="scale(${d?z*1.5/100:z/40})">${d?desG(d):q.est>=0?EST[q.est][1].replace(/#C/g,C[q.c2][1]):''}</g></pattern>`}
 function defs(){$('dx').innerHTML=S?`<defs>${[...S.cri,...(S.ras?[S.ras]:[])].filter(temEst).map(padrao).join('')}</defs>`:''}
 function daCri(q){const c=C[q.c1][1],dc=C[q.c2][1],pt=temEst(q)&&!(q.des&&q.uni)?'pt'+q.id.slice(1):'',x={pt,dc},ds=q.uni&&q.des&&S.des.find(e=>e.id==q.des),fig=ds?`<g transform="translate(98 184) scale(.44)">${desG(ds)}</g>`:'',ap=q.ap.map(apl).join('');
