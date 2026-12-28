@@ -50,7 +50,7 @@ sup:v=>{sup=v;sure='';rCria();$('cria').querySelector('.corpo').scrollTop=0},
 ccan(){S.ras=null;go('ate')},
 cok(){const q=S.ras,i=S.cri.findIndex(x=>x.id==q.id);q.n=q.n.trim();if(!q.n||!q.st.length){sup='nome';aviso=!q.n?'Dê um nome para a sua peça.':'Escolha pelo menos um estilo.';rCria();if(!q.n)$('qn').focus();return}
 if(i<0&&S.din<custoP(q)){aviso=`Faltam ${fm(custoP(q)-S.din)}. O rascunho fica guardado: faça um show e volte!`;return rCria()}
-if(i<0){gasta(custoP(q));S.cri.push(q);S.m[sel][q.k]=[q.id,0];if(q.k=='top'||q.k=='bot')S.m[sel].one=['',0]}else S.cri[i]=q;S.ras=null;defs();go('ate')},
+if(i<0){gasta(custoP(q));S.cri.push(q);desa('cria');S.m[sel][q.k]=[q.id,0];if(q.k=='top'||q.k=='bot')S.m[sel].one=['',0]}else S.cri[i]=q;S.ras=null;defs();go('ate')},
 cdup(){if(S.cri.length>=40)return;const q=structuredClone(S.ras);q.id='@'+Date.now();q.n=(q.n+' 2').slice(0,20);S.ras=q;rCria()},
 cdel(){if(sure!='cdel'){sure='cdel';return rCria()}const id=S.ras.id;S.cri=S.cri.filter(x=>x.id!=id);limpaCria(id);S.ras=null;go('ate')},
 q:v=>{},qs:v=>{S.ras[v]=S.ras[v]?0:1;rCria()},qe:v=>{S.ras.est=+v;S.ras.des=0;S.ras.uni=0;rCria()},qd:v=>{S.ras.des=+v;S.ras.est=-1;rCria()},
@@ -60,7 +60,7 @@ dnovo(){if(S.des.length>=24)return;volta=view;dsn={id:Date.now(),n:'Estampa '+(S
 dedit:v=>{const d=S.des.find(x=>x.id==v);if(d){volta='ate';dsn=structuredClone(d);go('des')}},
 dcan(){dsn=null;go(volta)},
 dok(){if(!dsn.t.length){aviso='Desenhe alguma coisa primeiro.';return pDes()}dsn.n=dsn.n.trim()||'Estampa';const i=S.des.findIndex(d=>d.id==dsn.id);if(i<0)S.des.push(dsn);else S.des[i]=dsn;if(volta=='cria'&&S.ras){S.ras.des=dsn.id;S.ras.est=-1}if(volta=='lsk')S.ls.des=dsn.id;dsn=null;defs();go(volta)},
-ddel(){if(sure!='ddel'){sure='ddel';return pDes()}const id=dsn.id;S.des=S.des.filter(d=>d.id!=id);S.cri.forEach(q=>{if(q.des==id){q.des=0;q.uni=0}});if(S.ls.des==id)S.ls.des=0;dsn=null;defs();go('ate')},
+ddel(){if(sure!='ddel'){sure='ddel';return pDes()}const id=dsn.id;S.des=S.des.filter(d=>d.id!=id);S.cri.forEach(q=>{if(q.des==id){q.des=0;q.uni=0}});if(S.ls.des==id)S.ls.des=0;if(S.loja.ca.des==id)S.loja.ca.des=0;dsn=null;defs();go('ate')},
 dund(){sure='';if(dsn.t.length){const u=dsn.t.pop(),a=dsn.t[dsn.t.length-1];if(a&&fer.esp&&a.w==u.w&&(u.p?a.p&&a.p.length==u.p.length&&a.p[0]==100-u.p[0]:a.k==u.k&&a.x==100-u.x))dsn.t.pop()}pDes()},
 dlim(){if(sure!='dlim'){sure='dlim';return pDes()}sure='';dsn.t=[];pDes()},
 ft:v=>{fer.t=v;pDes()},fe(){fer.esp=!fer.esp;pDes()},fk:v=>{fer.k=+v;pDes()},fc:v=>{fer.c=+v;pDes()},fw:v=>{fer.w=+v;pDes()},
